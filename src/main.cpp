@@ -200,6 +200,10 @@ void setupPID() {
             uint16_t motorRL = 0;
             uint16_t motorRR = 0;
 
+            auto usToCount = [](int us) -> uint32_t {
+                return map(us, 1000, 2000, COUNT_MIN, COUNT_MAX);
+            };
+
             if (base_throttle > 1000 and base_throttle < 2000)
             {
                 float motorFL_unscaled = base_throttle - outputPitch;// + outputRoll + outputYaw;
@@ -225,14 +229,15 @@ void setupPID() {
 
                 // Serial.printf("FL: %u  FR: %u  RL: %u  RR: %u\n", motorFL, motorFR, motorRL, motorRR);
 
-                auto usToCount = [](int us) -> uint32_t {
-                    return map(us, 1000, 2000, COUNT_MIN, COUNT_MAX);
-                };
-
                 ledcWrite(0, usToCount(motorFL));
                 ledcWrite(1, usToCount(motorFR));
                 ledcWrite(2, usToCount(motorRL));
                 ledcWrite(3, usToCount(motorRR));
+            }else{
+                ledcWrite(0, usToCount(500));
+                ledcWrite(1, usToCount(500));
+                ledcWrite(2, usToCount(500));
+                ledcWrite(3, usToCount(500));
             }
 
             TelemetryData telemetryData;

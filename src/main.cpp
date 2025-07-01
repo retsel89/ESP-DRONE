@@ -204,7 +204,7 @@ void setupPID() {
                 return map(us, 1000, 2000, COUNT_MIN, COUNT_MAX);
             };
 
-            if (base_throttle > 1000 and base_throttle < 2000)
+            if (base_throttle >= 1000 and base_throttle <= 2000)
             {
                 float motorFL_unscaled = base_throttle - outputPitch;// + outputRoll + outputYaw;
                 float motorFR_unscaled = base_throttle - outputPitch;// - outputRoll - outputYaw;
@@ -234,10 +234,10 @@ void setupPID() {
                 ledcWrite(2, usToCount(motorRL));
                 ledcWrite(3, usToCount(motorRR));
             }else{
-                ledcWrite(0, usToCount(500));
-                ledcWrite(1, usToCount(500));
-                ledcWrite(2, usToCount(500));
-                ledcWrite(3, usToCount(500));
+                ledcWrite(0, usToCount(0));
+                ledcWrite(1, usToCount(0));
+                ledcWrite(2, usToCount(0));
+                ledcWrite(3, usToCount(0));
             }
 
             TelemetryData telemetryData;

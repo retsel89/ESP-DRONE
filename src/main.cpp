@@ -153,8 +153,8 @@ void onDataRecv(const uint8_t *mac, const uint8_t *incoming, int len) {
         yawKi = incomingData.yawKi;
         yawKd = incomingData.yawKd;
 
-        rollPID.setTunings(pitchKp, pitchKi, pitchKd);
-        pitchPID.setTunings(rollKp, rollKi, rollKd);
+        pitchPID.setTunings(pitchKp, pitchKi, pitchKd);
+        rollPID.setTunings(rollKp, rollKi, rollKd);
         yawPID.setTunings(yawKp, yawKi, yawKd);
     } else {
         Serial.printf("Tamaño de paquete de control incorrecto. Esperado: %d, Recibido: %d\n", sizeof(DroneControl), len);

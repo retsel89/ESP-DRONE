@@ -195,37 +195,45 @@ void setupPID() {
 
             uint16_t base_throttle = incomingData.throttle_us;
 
-            float motorFL_unscaled = base_throttle - outputPitch;// + outputRoll + outputYaw;
-            float motorFR_unscaled = base_throttle - outputPitch;// - outputRoll - outputYaw;
-            float motorRL_unscaled = base_throttle + outputPitch;// + outputRoll - outputYaw;
-            float motorRR_unscaled = base_throttle + outputPitch;// - outputRoll + outputYaw;
+            uint16_t motorFL = 0;
+            uint16_t motorFR = 0;
+            uint16_t motorRL = 0;
+            uint16_t motorRR = 0;
 
-            // motorFL_unscaled *= SCALE_FACTOR_FL;
-            // motorFR_unscaled *= SCALE_FACTOR_FR;
-            // motorRL_unscaled *= SCALE_FACTOR_RL;
-            // motorRR_unscaled *= SCALE_FACTOR_RR;
+            if (base_throttle > 1000 and base_throttle < 2000)
+            {
+                float motorFL_unscaled = base_throttle - outputPitch;// + outputRoll + outputYaw;
+                float motorFR_unscaled = base_throttle - outputPitch;// - outputRoll - outputYaw;
+                float motorRL_unscaled = base_throttle + outputPitch;// + outputRoll - outputYaw;
+                float motorRR_unscaled = base_throttle + outputPitch;// - outputRoll + outputYaw;
 
-            float motorFL_f = constrain(motorFL_unscaled, 1000.0f, 2000.0f);
-            float motorFR_f = constrain(motorFR_unscaled, 1000.0f, 2000.0f);
-            float motorRL_f = constrain(motorRL_unscaled, 1000.0f, 2000.0f);
-            float motorRR_f = constrain(motorRR_unscaled, 1000.0f, 2000.0f);
+                // motorFL_unscaled *= SCALE_FACTOR_FL;
+                // motorFR_unscaled *= SCALE_FACTOR_FR;
+                // motorRL_unscaled *= SCALE_FACTOR_RL;
+                // motorRR_unscaled *= SCALE_FACTOR_RR;
 
-            const auto motorFL = static_cast<uint16_t>(round(motorFL_f));
-            const auto motorFR = static_cast<uint16_t>(round(motorFR_f));
-            const auto motorRL = static_cast<uint16_t>(round(motorRL_f));
-            const auto motorRR = static_cast<uint16_t>(round(motorRR_f));
+                float motorFL_f = constrain(motorFL_unscaled, 1000.0f, 2000.0f);
+                float motorFR_f = constrain(motorFR_unscaled, 1000.0f, 2000.0f);
+                float motorRL_f = constrain(motorRL_unscaled, 1000.0f, 2000.0f);
+                float motorRR_f = constrain(motorRR_unscaled, 1000.0f, 2000.0f);
+
+                motorFL = static_cast<uint16_t>(round(motorFL_f));
+                motorFR = static_cast<uint16_t>(round(motorFR_f));
+                motorRL = static_cast<uint16_t>(round(motorRL_f));
+                motorRR = static_cast<uint16_t>(round(motorRR_f));
 
 
-            // Serial.printf("FL: %u  FR: %u  RL: %u  RR: %u\n", motorFL, motorFR, motorRL, motorRR);
+                // Serial.printf("FL: %u  FR: %u  RL: %u  RR: %u\n", motorFL, motorFR, motorRL, motorRR);
 
-            auto usToCount = [](int us) -> uint32_t {
-                return map(us, 1000, 2000, COUNT_MIN, COUNT_MAX);
-            };
+                auto usToCount = [](int us) -> uint32_t {
+                    return map(us, 1000, 2000, COUNT_MIN, COUNT_MAX);
+                };
 
-            ledcWrite(0, usToCount(motorFL));
-            ledcWrite(1, usToCount(motorFR));
-            ledcWrite(2, usToCount(motorRL));
-            ledcWrite(3, usToCount(motorRR));
+                ledcWrite(0, usToCount(motorFL));
+                ledcWrite(1, usToCount(motorFR));
+                ledcWrite(2, usToCount(motorRL));
+                ledcWrite(3, usToCount(motorRR));
+            }
 
             TelemetryData telemetryData;
             telemetryData.currentRoll = inputRoll;

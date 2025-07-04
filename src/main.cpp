@@ -124,7 +124,7 @@ void calibrateESCs() {
 }
 
 void onDataRecv(const uint8_t *mac, const uint8_t *incoming, int len) {
-    if (len == sizeof(DroneControl)) { // Verificar tamaño para evitar lecturas inválidas
+    if (len == sizeof(DroneControl)) {
         memcpy(&incomingData, incoming, sizeof(incomingData));
 
         if (incomingData.imu_calibration) imu.forceCalibrationAndSave();
@@ -202,12 +202,11 @@ void setupPID() {
                 return map(us, 1000, 2000, COUNT_MIN, COUNT_MAX);
             };
 
-            if (base_throttle >= 1000 and base_throttle <= 2000)
-            {
-                float motorFL_unscaled = base_throttle - outputPitch;// + outputRoll + outputYaw;
-                float motorFR_unscaled = base_throttle - outputPitch;// - outputRoll - outputYaw;
-                float motorRL_unscaled = base_throttle + outputPitch;// + outputRoll - outputYaw;
-                float motorRR_unscaled = base_throttle + outputPitch;// - outputRoll + outputYaw;
+            if (base_throttle >= 1030 and base_throttle <= 1700){
+                float motorFL_unscaled = base_throttle - outputPitch - outputRoll /*+ outputYaw*/;
+                float motorFR_unscaled = base_throttle - outputPitch + outputRoll /*- outputYaw*/;
+                float motorRL_unscaled = base_throttle + outputPitch - outputRoll /*- outputYaw*/;
+                float motorRR_unscaled = base_throttle + outputPitch + outputRoll /*+ outputYaw*/;
 
                 // motorFL_unscaled *= SCALE_FACTOR_FL;
                 // motorFR_unscaled *= SCALE_FACTOR_FR;
@@ -231,11 +230,12 @@ void setupPID() {
                 ledcWrite(1, usToCount(motorFR));
                 ledcWrite(2, usToCount(motorRL));
                 ledcWrite(3, usToCount(motorRR));
-            }else{
-                ledcWrite(0, usToCount(0));
-                ledcWrite(1, usToCount(0));
-                ledcWrite(2, usToCount(0));
-                ledcWrite(3, usToCount(0));
+            }else if (base_throttle < 1030){
+                auto stop_th = usToCount(1000);
+                ledcWrite(0, stop_th);
+                ledcWrite(1, stop_th);
+                ledcWrite(2, stop_th);
+                ledcWrite(3, stop_th);
             }
 
             TelemetryData telemetryData;

@@ -37,9 +37,8 @@ QueueHandle_t imuAnglesQueue;
 QueueHandle_t telemetryQueue;
 IMUAngles_t receivedAngles;
 
-// Estructura que debe coincidir exactamente con el emisor
 typedef struct DroneControl {
-    uint16_t throttle_us;  // 1000 - 2000
+    uint16_t throttle;
     float roll;
     float pitch;
     float yaw;
@@ -60,7 +59,6 @@ typedef struct DroneControl {
     float yawKd;
 } DroneControl;
 
-// Estructura de telemetría
 typedef struct TelemetryData {
     float currentRoll;
     float currentPitch;
@@ -95,8 +93,8 @@ float yawKp = 0.0;
 float yawKi = 0.0;
 float yawKd = 0.0;
 
-PID rollPID(pitchKp, pitchKi, pitchKd, 500.0f, -100.0f, 100.0f);
-PID pitchPID(rollKp, rollKi, rollKd, 500.0f, -100.0f, 100.0f);
+PID pitchPID(pitchKp, pitchKi, pitchKd, 500.0f, -100.0f, 100.0f);
+PID rollPID(rollKp, rollKi, rollKd, 500.0f, -100.0f, 100.0f);
 PID yawPID(yawKp, yawKi, yawKd, 500.0f, -100.0f, 100.0f);
 
 int trimFL = 0;
@@ -112,10 +110,10 @@ void calibrateESCs() {
         return map(us, 1000, 2000, COUNT_MIN, COUNT_MAX);
     };
 
-    uint32_t throttleCountFL = usToCount(incomingData.throttle_us + trimFL);
-    uint32_t throttleCountFR = usToCount(incomingData.throttle_us + trimFR);
-    uint32_t throttleCountRL = usToCount(incomingData.throttle_us + trimRL);
-    uint32_t throttleCountRR = usToCount(incomingData.throttle_us + trimRR);
+    uint32_t throttleCountFL = usToCount(incomingData.throttle + trimFL);
+    uint32_t throttleCountFR = usToCount(incomingData.throttle + trimFR);
+    uint32_t throttleCountRL = usToCount(incomingData.throttle + trimRL);
+    uint32_t throttleCountRR = usToCount(incomingData.throttle + trimRR);
 
     ledcWrite(0, throttleCountFL); // Motor FL
     ledcWrite(1, throttleCountFR); // Motor FR
@@ -193,7 +191,7 @@ void setupPID() {
             float outputPitch = pitchPID.calculate(setpointPitch, inputPitch);
             float outputYaw = yawPID.calculate(setpointYaw, inputYaw);
 
-            uint16_t base_throttle = incomingData.throttle_us;
+            uint16_t base_throttle = incomingData.throttle;
 
             uint16_t motorFL = 0;
             uint16_t motorFR = 0;

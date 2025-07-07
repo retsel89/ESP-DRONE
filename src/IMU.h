@@ -46,7 +46,6 @@ public:
 
     void setOutputQueue(QueueHandle_t queue) { _outputQueue = queue; }
 
-    // Setters para los alphas de los filtros (opcional, podrías dejarlos fijos)
     void setAccelFilterAlpha(float alpha);
     void setGyroFilterAlpha(float alpha);
     void setAngleFilterAlpha(float alpha);

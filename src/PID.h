@@ -35,20 +35,20 @@ public:
     void setOutputFilterAlpha(float alpha);
 
 private:
-    float _Kp, _Ki, _Kd;
-    float _integral_limit;
-    float _output_min, _output_max;
+    float _Kp{}, _Ki{}, _Kd{};
+    float _integral_limit{};
+    float _output_min{}, _output_max{};
 
     float _last_error;
     float _integral_sum;
     unsigned long _last_time;
 
     float _last_input;
-    float _derivative_filter_alpha;
+    float _derivative_filter_alpha{};
     float _filtered_derivative;
 
     float _filtered_output_value;
-    float _output_filter_alpha;
+    float _output_filter_alpha{};
 
     float _output;
 };

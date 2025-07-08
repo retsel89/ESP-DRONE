@@ -111,9 +111,6 @@ private:
 
     int trimFL, trimFR, trimRL, trimRR;
 
-    float filteredRoll = 0;
-    float filteredPitch = 0;
-
     bool isAutoTuning = false;
 
     static void onDataRecvCallback(const uint8_t *mac, const uint8_t *incoming, int len);

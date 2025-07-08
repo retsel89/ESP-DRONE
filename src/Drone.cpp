@@ -47,7 +47,6 @@ Drone::Drone() : imuAnglesQueue(nullptr), telemetryQueue(nullptr), receivedAngle
 {
 }
 
-
 void Drone::begin(){
     Serial.begin(115200);
     ledcSetup(0, PWM_FREQ, PWM_RES); ledcAttachPin(pinFL, 0);
@@ -70,7 +69,7 @@ void Drone::begin(){
     WiFi.disconnect();
 
     if (esp_now_init() != ESP_OK) {
-        Serial.println("Error initilizing ESP-NOW");
+        Serial.println("Error initializing ESP-NOW");
         return;
     }
 
@@ -132,7 +131,7 @@ void Drone::calibrateESCs() const
     ledcWrite(2, throttleCountRL); // Motor RL
     ledcWrite(3, throttleCountRR); // Motor RR
 
-    // Serial.printf("FL: %u  FR: %u  RL: %u  RR: %u\n", throttleCountFL, throttleCountFR, throttleCountRL, throttleCountRR);
+    // Serial.printf("FL: %u FR: %u  RL: %u  RR: %u\n", throttleCountFL, throttleCountFR, throttleCountRL, throttleCountRR);
 }
 
 void Drone::setupPID() {
@@ -189,7 +188,7 @@ void Drone::onDataRecvCallback(const uint8_t *mac, const uint8_t *incoming, int 
         drone.rollPID.setTunings(drone.rollKp, drone.rollKi, drone.rollKd);
         drone.yawPID.setTunings(drone.yawKp, drone.yawKi, drone.yawKd);
     } else {
-        Serial.printf("Tamaño de paquete de control incorrecto. Esperado: %d, Recibido: %d\n", sizeof(DroneControl), len);
+        Serial.printf("Expected size: %d, Received: %d\n", sizeof(DroneControl), len);
     }
 }
 

@@ -155,15 +155,13 @@ void Drone::setupPID() {
 }
 
 void Drone::onDataRecvCallback(const uint8_t *mac, const uint8_t *incoming, int len) {
-    Drone& drone = getInstance();
-
+    Drone& drone = Drone::getInstance();
     if (len == sizeof(DroneControl)) {
         memcpy(&drone.incomingData, incoming, sizeof(drone.incomingData));
 
         if (drone.incomingData.imu_calibration) drone.imu.forceCalibrationAndSave();
-
         drone.esc_calibration = drone.incomingData.esc_calibration;
-        drone.setpointRoll = drone.incomingData.roll;
+
         drone.setpointPitch = drone.incomingData.pitch;
         drone.setpointYaw = drone.incomingData.yaw;
 
@@ -171,22 +169,31 @@ void Drone::onDataRecvCallback(const uint8_t *mac, const uint8_t *incoming, int 
         drone.trimFR = drone.incomingData.trimfr;
         drone.trimRL = drone.incomingData.trimrl;
         drone.trimRR = drone.incomingData.trimrr;
+            drone.setpointRoll = drone.incomingData.roll;
+            drone.setpointPitch = drone.incomingData.pitch;
+            drone.setpointYaw = drone.incomingData.yaw;
 
-        drone.pitchKp = drone.incomingData.pitchKp;
-        drone.pitchKi = drone.incomingData.pitchKi;
-        drone.pitchKd = drone.incomingData.pitchKd;
+            drone.pitchKp = drone.incomingData.pitchKp;
+            drone.pitchKi = drone.incomingData.pitchKi;
+            drone.pitchKd = drone.incomingData.pitchKd;
 
-        drone.rollKp = drone.incomingData.rollKp;
-        drone.rollKi = drone.incomingData.rollKi;
-        drone.rollKd = drone.incomingData.rollKd;
+            drone.rollKp = drone.incomingData.rollKp;
+            drone.rollKi = drone.incomingData.rollKi;
+            drone.rollKd = drone.incomingData.rollKd;
 
-        drone.yawKp = drone.incomingData.yawKp;
-        drone.yawKi = drone.incomingData.yawKi;
-        drone.yawKd = drone.incomingData.yawKd;
+            drone.yawKp = drone.incomingData.yawKp;
+            drone.yawKi = drone.incomingData.yawKi;
+            drone.yawKd = drone.incomingData.yawKd;
 
-        drone.pitchPID.setTunings(drone.pitchKp, drone.pitchKi, drone.pitchKd);
-        drone.rollPID.setTunings(drone.rollKp, drone.rollKi, drone.rollKd);
-        drone.yawPID.setTunings(drone.yawKp, drone.yawKi, drone.yawKd);
+            drone.pitchPID.setTunings(drone.pitchKp, drone.pitchKi, drone.pitchKd);
+            drone.rollPID.setTunings(drone.rollKp, drone.rollKi, drone.rollKd);
+            drone.yawPID.setTunings(drone.yawKp, drone.yawKi, drone.yawKd);
+
+        drone.trimFL = drone.incomingData.trimfl;
+        drone.trimFR = drone.incomingData.trimfr;
+        drone.trimRL = drone.incomingData.trimrl;
+        drone.trimRR = drone.incomingData.trimrr;
+
     } else {
         Serial.printf("Expected size: %d, Received: %d\n", sizeof(DroneControl), len);
     }
@@ -197,7 +204,7 @@ void Drone::onDataRecvCallback(const uint8_t *mac, const uint8_t *incoming, int 
     for (;;){
         if (drone->esc_calibration){
             drone->calibrateESCs();
-        }  if (xQueueReceive(drone->imuAnglesQueue, &drone->receivedAngles, portMAX_DELAY) == pdPASS) {
+        }else if (xQueueReceive(drone->imuAnglesQueue, &drone->receivedAngles, portMAX_DELAY) == pdPASS) {
             auto inputRoll = drone->receivedAngles.roll;
             auto inputPitch = drone->receivedAngles.pitch;
             auto inputYaw = drone->receivedAngles.yaw;
@@ -210,30 +217,25 @@ void Drone::onDataRecvCallback(const uint8_t *mac, const uint8_t *incoming, int 
 
             uint16_t base_throttle = drone->incomingData.throttle;
 
-            uint16_t motorFL = 0;
-            uint16_t motorFR = 0;
-            uint16_t motorRL = 0;
-            uint16_t motorRR = 0;
-
-            float motorFL_unscaled = base_throttle - outputPitch - outputRoll /*+ outputYaw*/;
-            float motorFR_unscaled = base_throttle - outputPitch + outputRoll /*- outputYaw*/;
-            float motorRL_unscaled = base_throttle + outputPitch - outputRoll /*- outputYaw*/;
-            float motorRR_unscaled = base_throttle + outputPitch + outputRoll /*+ outputYaw*/;
+            const auto motorFL_unscaled = base_throttle - outputPitch - outputRoll /*+ outputYaw*/;
+            const auto  motorFR_unscaled = base_throttle - outputPitch + outputRoll /*- outputYaw*/;
+            const auto motorRL_unscaled = base_throttle + outputPitch - outputRoll /*- outputYaw*/;
+            const auto motorRR_unscaled = base_throttle + outputPitch + outputRoll /*+ outputYaw*/;
 
             // motorFL_unscaled *= SCALE_FACTOR_FL;
             // motorFR_unscaled *= SCALE_FACTOR_FR;
             // motorRL_unscaled *= SCALE_FACTOR_RL;
             // motorRR_unscaled *= SCALE_FACTOR_RR;
 
-            float motorFL_f = constrain(motorFL_unscaled, 1000.0f, 2000.0f);
-            float motorFR_f = constrain(motorFR_unscaled, 1000.0f, 2000.0f);
-            float motorRL_f = constrain(motorRL_unscaled, 1000.0f, 2000.0f);
-            float motorRR_f = constrain(motorRR_unscaled, 1000.0f, 2000.0f);
+            const auto motorFL_f = constrain(motorFL_unscaled, 1000.0f, 2000.0f);
+            const auto motorFR_f = constrain(motorFR_unscaled, 1000.0f, 2000.0f);
+            const auto motorRL_f = constrain(motorRL_unscaled, 1000.0f, 2000.0f);
+            const auto motorRR_f = constrain(motorRR_unscaled, 1000.0f, 2000.0f);
 
-            motorFL = static_cast<uint16_t>(round(motorFL_f));
-            motorFR = static_cast<uint16_t>(round(motorFR_f));
-            motorRL = static_cast<uint16_t>(round(motorRL_f));
-            motorRR = static_cast<uint16_t>(round(motorRR_f));
+            const auto motorFL = static_cast<uint16_t>(round(motorFL_f));
+            const auto motorFR = static_cast<uint16_t>(round(motorFR_f));
+            const auto motorRL = static_cast<uint16_t>(round(motorRL_f));
+            const auto motorRR = static_cast<uint16_t>(round(motorRR_f));
 
 
             // Serial.printf("FL: %u  FR: %u  RL: %u  RR: %u\n", motorFL, motorFR, motorRL, motorRR);

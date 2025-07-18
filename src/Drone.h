@@ -7,7 +7,7 @@
 #define DRONE_H
 
 #include <WiFi.h>
-#include "IMU.h"
+#include <IMU.h>
 #include <PID.h>
 
 #define PWM_FREQ 50

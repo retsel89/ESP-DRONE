@@ -111,8 +111,6 @@ private:
 
     int trimFL, trimFR, trimRL, trimRR;
 
-    bool isAutoTuning = false;
-
     static void onDataRecvCallback(const uint8_t *mac, const uint8_t *incoming, int len);
     static void telemetryTask(void *pvParameters);
     static void motorTask(void *pvParameters);
